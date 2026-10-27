@@ -352,6 +352,16 @@ function getCSRFToken() {
     return csrfToken;
 }
 
+async function getErrorMessage(response) {
+    try {
+        const body = await response.json();
+        if (body.detail) return body.detail;
+        return Object.values(body).flat().join(' ');
+    } catch {
+        return 'Request failed with status ' + response.status;
+    }
+}
+
 async function startTask(endpoint, data) {
     console.log(endpoint, data);
 
@@ -369,8 +379,7 @@ async function startTask(endpoint, data) {
     );
     console.log(response.status);
     if (!response.ok) {
-
-        throw new Error('Bad network response');
+        throw new Error(await getErrorMessage(response));
     }
 
     const result = await response.json();
@@ -402,7 +411,7 @@ export async function uploadMsa({ msa }) {
     });
 
     if (!response.ok) {
-        throw new Error('Bad network response');
+        throw new Error(await getErrorMessage(response));
     }
 
     const result = await response.json();
@@ -424,7 +433,7 @@ export async function uploadPDB({ pdbFile, pdbFileType }) {
     });
 
     if (!response.ok) {
-        throw new Error('Bad network response');
+        throw new Error(await getErrorMessage(response));
     }
 
     const result = await response.json();
@@ -477,7 +486,7 @@ export async function startEvolutionSimulation({ msa_id, ntSequence, steps, temp
     });
 
     if (!response.ok) {
-        throw new Error('Bad network response');
+        throw new Error(await getErrorMessage(response));
     }
 
     const { id, simulation_id, ...taskData } = await response.json();

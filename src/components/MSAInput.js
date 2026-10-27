@@ -2,7 +2,7 @@ import React from 'react';
 import theme from '../theme';
 
 import { Box, TextField, ThemeProvider, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio, Button } from '@mui/material';
-const MSAInput = ({ inputType, inputMSA, handleInputMSAChange, handleFileTypeChange}) => {
+const MSAInput = ({ inputType, inputMSA, handleInputMSAChange, handleFileTypeChange, seedError }) => {
   const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
   const lightColor = '#fdf7f3';
 
@@ -73,12 +73,14 @@ const MSAInput = ({ inputType, inputMSA, handleInputMSAChange, handleFileTypeCha
           <TextField
             id="InputSequence"
             variant="outlined"
-            placeholder='Please supply a seed sequence or full Multiple Sequence Alignment in FASTA format and specify the format with the radio buttons below.'
+            placeholder='Please supply a single seed sequence in FASTA format, or upload a full Multiple Sequence Alignment by selecting Full MSA below.'
             multiline
             minRows={5}
             maxRows={5}
             value={inputMSA}
             onChange={handleInputMSAChange}
+            error={Boolean(seedError)}
+            helperText={seedError}
             sx={[textFieldSx, {width: "50%", }]}          />
           </>
         :

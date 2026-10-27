@@ -41,7 +41,23 @@ const CoevolvingPairs = () => {
   const [analysisMethod, setAnalysisMethod] = useState('mfDCA');
   const isValidNumber = (val) => val.toString().trim() !== '' && !isNaN(Number(val));
 
+  const [submitError, setSubmitError] = useState('');
+
+  const getSeedError = (seed) => {
+    const lines = seed.split('\n').map((line) => line.trim()).filter((line) => line !== '');
+    if (lines.length === 0) return '';
+    if (!lines[0].startsWith('>') || lines[0].length === 1) return 'Seed must be in FASTA format, starting with a header line such as >my_protein.';
+    if (lines.slice(1).some((line) => line.startsWith('>'))) return 'Seed must be a single FASTA record. Use Full MSA for alignments.';
+    const sequence = lines.slice(1).join('');
+    if (sequence === '') return 'Seed contains no sequence.';
+    if (!/^[A-Za-z]+$/.test(sequence)) return 'Seed sequence may only contain amino acid letters.';
+    if (sequence.length > 700) return `Seed sequence must be at most 700 residues (got ${sequence.length}).`;
+    return '';
+  };
+  const seedError = selectedFileTypes.Seed ? getSeedError(inputMSA) : '';
+
   const isFormValid =
+    seedError === '' &&
     (inputMSA.trim() !== '' || inputFile !== null) &&
     (inputPDBID.trim() !== '' || inputPDBFile !== null) &&
     chain1.trim() !== '' &&
@@ -70,7 +86,10 @@ const CoevolvingPairs = () => {
 
   const handleInputMSAChange = (event) => {
     if (selectedFileTypes.Seed) {
-      setInputMSA(event.target.value.toUpperCase());
+      setInputMSA(event.target.value
+        .split('\n')
+        .map((line) => (line.trim().startsWith('>') ? line : line.toUpperCase()))
+        .join('\n'));
 
     }
     else setInputFile(event.target.files[0]);
@@ -137,6 +156,15 @@ const CoevolvingPairs = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setSubmitError('');
+    try {
+      await submitJob();
+    } catch (error) {
+      setSubmitError(error.message);
+    }
+  };
+
+  const submitJob = async () => {
     // Here you can handle the submission logic, such as sending data to an API
     // console.log("Submitted data:", { inputMSA, selectedFileTypes });
     // console.log("Submitted data:", { inputPDBID, selectedPDBTypes });
@@ -261,6 +289,7 @@ const CoevolvingPairs = () => {
               inputMSA={selectedFileTypes.Seed ? inputMSA : inputFile}
               handleInputMSAChange={handleInputMSAChange}
               handleFileTypeChange={handleFileTypeChange}
+              seedError={seedError}
             />
           </div>
           <div style={{ marginTop: '40px' }}>
@@ -370,6 +399,9 @@ const CoevolvingPairs = () => {
             <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, margin: '10px 20px' }} disabled={!isFormValid}>
               Submit
             </Button>
+            {submitError && (
+              <p style={{ color: '#d32f2f', whiteSpace: 'pre-line' }}>{submitError}</p>
+            )}
           </div>
         </form>
       </ThemeProvider>
