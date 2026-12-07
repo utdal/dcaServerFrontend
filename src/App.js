@@ -65,7 +65,7 @@ function App() {
                 <hr />
                 <div className="server-cards">
                   <Tile
-                    toolName="Coevolving Pairs"
+                    toolName="Coevolving Pairs DCA"
                     description="Estimates possible protein structure using pairs of amino acids that tend to evolve together"
                     link="/coevolving-pairs"
                     imageSrc={CoevolvingPairsThumbnail}

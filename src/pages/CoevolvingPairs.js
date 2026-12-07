@@ -279,7 +279,7 @@ const CoevolvingPairs = () => {
                   fontWeight: 'bold'
                 }}
               >
-                Coevolving Pairs
+                Coevolving Pairs - Direct Coupling Analysis (DCA)
               </Button>
             </Tooltip>
           </div>
