@@ -389,7 +389,7 @@ const CoevolvingPairs = () => {
                       style={{ width: '40%' }}
                     />
 
-                    <p style={{ color: 'rgba(50, 50, 50, 0.4)', alignContent: 'center', marginLeft: '10px' }}>{maxContGaps}</p>
+                    <p style={{ color: prefersDarkScheme.matches ? '#fdf7f3' : 'rgba(50, 50, 50, 0.4)', alignContent: 'center', marginLeft: '10px' }}>{maxContGaps}</p>
                   </div>
                 </Box>
               }

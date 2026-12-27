@@ -356,7 +356,12 @@ async function getErrorMessage(response) {
     try {
         const body = await response.json();
         if (body.detail) return body.detail;
-        return Object.values(body).flat().join(' ');
+        return Object.entries(body)
+            .map(([field, errors]) => {
+                const message = [errors].flat().join(' ');
+                return field === 'non_field_errors' ? message : `${field}: ${message}`;
+            })
+            .join('\n');
     } catch {
         return 'Request failed with status ' + response.status;
     }
