@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import { Box, TextField, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio, Button } from '@mui/material';
 import Checkbox from '@mui/material/Checkbox';
 
-const PDBInput = ({ inputPDBID, inputPDBFile, handleInputPDBChange, handlePDBChange }) => {
+const PDBInput = ({ inputPDBID, inputPDBFile, handleInputPDBChange, selectedPDBTypes, handlePDBChange }) => {
   const [upload, setUpload] = useState(false);
   const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
   const radioButtonSx = {
@@ -41,7 +41,7 @@ const PDBInput = ({ inputPDBID, inputPDBFile, handleInputPDBChange, handlePDBCha
       <Box>
         <FormControlLabel control={<Checkbox checked={upload} onChange={event => {setUpload(event.target.checked);}} sx={radioButtonSx}/>} label="Upload a PDB file" />
       </Box>
-      {upload === false ? 
+      {upload === false ?
         <TextField
           label="PDB ID"
           variant='filled'
@@ -51,50 +51,40 @@ const PDBInput = ({ inputPDBID, inputPDBFile, handleInputPDBChange, handlePDBCha
           sx={textFieldSx}
         />
         :
-        <Box>
-          <Box sx={{ p: 2 }}>
-            <Button variant="contained" component="label">
-              Upload PDB File
-              <input
-                type="file"
-                hidden
-                onChange={handleInputPDBChange}
-              />
-            </Button>
-            <span style={{padding: '10px', fontStyle: 'italic'}}>
-              {inputPDBFile?.name}
-            </span>
-          </Box>
-          <Box sx={{ width: '100%', p: 2 }}>
-            <FormControl>
-              <FormLabel id="input-pdb-type" sx={textSx}>PDB Type</FormLabel>
-                <RadioGroup
-                  row
-                  aria-labelledby="input-pdb-type"
-                  defaultValue="PDB"
-                  name="Input PDB Group"
-                >
-                {/* <FormControlLabel
-                  value="CIF"
-                  control={<Radio sx={radioButtonSx}/>}
-                  onChange={() => handlePDBChange('CIF')}
-                  label="CIF"
-                /> */}
-                <FormControlLabel
-                  value="PDB"
-                  control={<Radio sx={radioButtonSx}/>}
-                  onChange={() => handlePDBChange('PDB')}
-                  label="PDB"
-                />
-              </RadioGroup>
-            </FormControl>
-          </Box>
+        <Box sx={{ p: 2 }}>
+          <Button variant="contained" component="label">
+            Upload PDB File
+            <input
+              type="file"
+              hidden
+              accept=".cif,.mmcif,.pdb,.ent"
+              onChange={handleInputPDBChange}
+            />
+          </Button>
+          <span style={{padding: '10px', fontStyle: 'italic'}}>
+            {inputPDBFile?.name}
+          </span>
         </Box>
       }
-      
+      <Box sx={{ width: '100%', p: 2 }}>
+        <FormControl>
+          <FormLabel id="input-pdb-type" sx={textSx}>Structure File Format</FormLabel>
+          <RadioGroup
+            row
+            aria-labelledby="input-pdb-type"
+            name="Input PDB Group"
+            value={selectedPDBTypes.CIF ? 'CIF' : 'PDB'}
+            onChange={(event) => handlePDBChange(event.target.value)}
+          >
+            <FormControlLabel value="CIF" control={<Radio sx={radioButtonSx}/>} label="mmCIF" />
+            <FormControlLabel value="PDB" control={<Radio sx={radioButtonSx}/>} label="PDB" />
+          </RadioGroup>
+        </FormControl>
+      </Box>
 
 
-      
+
+
 
     </Box>
   );

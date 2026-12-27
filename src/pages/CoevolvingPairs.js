@@ -99,7 +99,10 @@ const CoevolvingPairs = () => {
   const handleInputPDBChange = (event) => {
     const pdbFile = event.target.files ? event.target.files[0] : null;
     if (pdbFile) {
-      setInputPDBFile(event.target.files[0]);
+      setInputPDBFile(pdbFile);
+      const extension = pdbFile.name.split('.').pop().toLowerCase();
+      if (['cif', 'mmcif'].includes(extension)) handlePDBChange('CIF');
+      else if (['pdb', 'ent'].includes(extension)) handlePDBChange('PDB');
       setInputPDBID('');
     }
     else {
@@ -229,6 +232,7 @@ const CoevolvingPairs = () => {
     const residuesTask = await mapResidues({
       dcaId: dcaTask.id,
       pdbId: pdbId,
+      isCIF: selectedPDBTypes.CIF,
       chain1: chain1,
       chain2: chain2 || chain1,
       authChainIdSupplied: isAuthChain,
@@ -296,6 +300,7 @@ const CoevolvingPairs = () => {
             <PDBInput
               inputPDBID={inputPDBID}
               inputPDBFile={inputPDBFile}
+              selectedPDBTypes={selectedPDBTypes}
               handleInputPDBChange={handleInputPDBChange}
               handlePDBChange={handlePDBChange}
             />
