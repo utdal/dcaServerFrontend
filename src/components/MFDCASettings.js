@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, TextField } from '@mui/material';
 import Slider from '@mui/material/Slider';
 
-const MFDCASettings = ({ ECutoff, handleECutoffChange, defaultTheta, theta, handleThetaChange }) => {
+const MFDCASettings = ({ ECutoff, eCutoffError, handleECutoffChange, defaultTheta, theta, handleThetaChange }) => {
   const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
   const textFieldSx={
     color: prefersDarkScheme.matches && '#fdf7f3',
@@ -28,6 +28,8 @@ const MFDCASettings = ({ ECutoff, handleECutoffChange, defaultTheta, theta, hand
           variant='filled'
           value={ECutoff}
           onChange={handleECutoffChange}
+          error={Boolean(eCutoffError)}
+          helperText={eCutoffError}
           sx={textFieldSx}
         >
         </TextField>

@@ -55,6 +55,9 @@ const CoevolvingPairs = () => {
     return '';
   };
   const seedError = selectedFileTypes.Seed ? getSeedError(inputMSA) : '';
+  // E only applies to seed searches; blank means pyhmmer's default.
+  const eCutoffError = selectedFileTypes.Seed && ECutoff !== '' && !(Number(ECutoff) > 0)
+    ? 'E-value must be a positive number, e.g. 0.001 or 1e-10.' : '';
 
   const isFormValid =
     seedError === '' &&
@@ -65,7 +68,7 @@ const CoevolvingPairs = () => {
     theta.toString().trim() !== '' &&
     analysisMethod.trim() !== '' &&
     isValidNumber(distThresh) &&
-    ECutoff !== '-';
+    eCutoffError === '';
 
 
 
@@ -128,7 +131,9 @@ const CoevolvingPairs = () => {
   };
 
   const handleECutoffChange = (event) => {
-    if (!isNaN(event.target.value) || event.target.value === '' || event.target.value === '-') {
+    // Digits, an optional decimal point and an optional exponent, so partial input like "1e-" can be typed.
+    // No leading sign: E-values are positive.
+    if (/^\d*\.?\d*([eE][-+]?\d*)?$/.test(event.target.value)) {
       setECutoff(event.target.value);
     }
   };
@@ -374,7 +379,7 @@ const CoevolvingPairs = () => {
                   </Box>
 
                   {analysisMethod === 'mfDCA' && (
-                    <MFDCASettings ECutoff={ECutoff} handleECutoffChange={handleECutoffChange} defaultTheta={defaultTheta} theta={theta} handleThetaChange={handleThetaChange} />)
+                    <MFDCASettings ECutoff={ECutoff} eCutoffError={eCutoffError} handleECutoffChange={handleECutoffChange} defaultTheta={defaultTheta} theta={theta} handleThetaChange={handleThetaChange} />)
                   }
                 </>
               }
@@ -389,7 +394,7 @@ const CoevolvingPairs = () => {
                       value={maxContGaps}
                       onChange={handleMaxContGapsChange}
                       step={1}
-                      min={0}
+                      min={1}
                       max={100}
                       style={{ width: '40%' }}
                     />
